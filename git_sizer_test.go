@@ -46,7 +46,13 @@ func sizerExe(t *testing.T) string {
 
 // Smoke test that the program runs.
 func TestExec(t *testing.T) {
+	repo := testutils.TestRepo{Path: t.TempDir()}
+	repo.Init(t, false)
+	repo.CreateReferencedOrphan(t, "refs/heads/smoke")
+
 	cmd := exec.Command(sizerExe(t))
+	cmd.Dir = repo.Path
+	cmd.Env = testutils.CleanGitEnv()
 	output, err := cmd.CombinedOutput()
 	assert.NoErrorf(t, err, "command failed; output: %#v", string(output))
 }
